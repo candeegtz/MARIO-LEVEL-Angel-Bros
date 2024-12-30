@@ -6,6 +6,13 @@ const config = {
     height: 244,
     backgroundColor: '#049cd8',
     parent: 'game', // contenedor 
+    physics: {
+        default:'arcade', // motor de físicas
+        arcade: {
+            gravity: { y: 300 }, // gravedad
+            debug: false // modo de depuración
+        }
+    },
     scene: {
         preload, // escena que se ejecuta para precargar los recursos
         create, // escena que se ejecutará cuando el juego comienza
@@ -43,15 +50,30 @@ function create (){ //2.
         .setOrigin(0,0)
         .setScale(0.15)
 
-    // (donde empieza, donde termina, ancho, tamaño imagen)
-    this.add.tileSprite(0, config.height - 32, config.width, 32, 
-        'floorbricks')
-        .setOrigin(0,0)
+    this.floor = this.physics.add.staticGroup() // grupo de objetos, suelos
 
-    this.mario = this.add.sprite(50,210,'mario')
-        .setOrigin(0,1)    
+    // SUELO (donde empieza, donde termina, ancho imagen, altura imagen)
+    this.floor
+        .create(0, config.height - 16, 'floorbricks')
+        .setOrigin(0,0.5)
+        .refreshBody() // sincronizar el cuerpo dinamico con el objeto estable
 
-    // Creaciónd de animaciones
+    this.floor
+        .create(175, config.height - 16, 'floorbricks')
+        .setOrigin(0,0.5)
+        .refreshBody()
+
+        //this.mario = this.add.sprite(50,210,'mario') sin físicas
+
+    // MARIO
+    this.mario = this.physics.add.sprite(50, 210, 'mario')
+        .setOrigin(0,1) 
+        .setColliderWorldBounds(true) // colisión con los bordes del mundo
+        //.setGravityY(300) // se puede indicar la gravedad de cada objeto   
+
+    this.physics.add.collider(this.mario, this.floor) // colisión entre mario y el suelo
+
+    // Creación de animaciones
     this.anims.create({
         key: 'mario-walk',
         frames: this.anims.generateFrameNumbers( // genera los frames entre el inicio y el final
@@ -67,11 +89,22 @@ function create (){ //2.
         frames: [{ key: 'mario', frame: 0 }],
     })
 
+    this.anims.create({
+        key: 'mario-jump',
+        frames: [{ key: 'mario', frame: 5}]
+    })
+
     // se crean las teclas 
     this.keys = this.input.keyboard.createCursorKeys()
 }
 
 function update (){ // 3. continuamente
+
+    if(this.keys.space.isDown ){
+        this.mario.anims.play('mario-jump', true)
+        this.mario.y -= 5
+    }
+
     if(this.keys.left.isDown){
         this.mario.anims.play('mario-walk', true) // el true indica que si se está ejecutando no se quiere que se reinicie
         this.mario.x -= 2
@@ -84,4 +117,5 @@ function update (){ // 3. continuamente
         // paras la animación y estableces el frame mario-stand
         this.mario.anims.play('mario-stand', true)
     }
+
 }
