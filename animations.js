@@ -1,0 +1,22 @@
+export const createAnimations = (game) => {
+    // Creación de animaciones
+    game.anims.create({
+        key: 'mario-walk',
+        frames: game.anims.generateFrameNumbers( // genera los frames entre el inicio y el final
+            'mario', // nombre de la variable a animar
+            { start: 1, end: 3 } // indica el numero de frames
+        ),
+        frameRate: 12, // velocidad de ejecución
+        repeat: -1 // se repite indefinidamente
+    })
+
+    game.anims.create({
+        key: 'mario-stand',
+        frames: [{ key: 'mario', frame: 0 }],
+    })
+
+    game.anims.create({
+        key: 'mario-jump',
+        frames: [{ key: 'mario', frame: 5}]
+    })
+}

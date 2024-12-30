@@ -1,4 +1,7 @@
 // Configuración del juego
+
+import { createAnimations } from "./animations.js"
+
 /* global Phaser */
 const config = {
     type: Phaser.AUTO, // empleará la tecnología para renderizar los gráficos más adecuada: 1. webgl 2. canvas
@@ -78,26 +81,7 @@ function create (){ //2.
     this.cameras.main.setBounds(0, 0, 2000, config.height) // delimitar de las camaras igual al mundo
     this.cameras.main.startFollow(this.mario) // la cámara sigue a mario
 
-    // Creación de animaciones
-    this.anims.create({
-        key: 'mario-walk',
-        frames: this.anims.generateFrameNumbers( // genera los frames entre el inicio y el final
-            'mario', // nombre de la variable a animar
-            { start: 1, end: 3 } // indica el numero de frames
-        ),
-        frameRate: 12, // velocidad de ejecución
-        repeat: -1 // se repite indefinidamente
-    })
-
-    this.anims.create({
-        key: 'mario-stand',
-        frames: [{ key: 'mario', frame: 0 }],
-    })
-
-    this.anims.create({
-        key: 'mario-jump',
-        frames: [{ key: 'mario', frame: 5}]
-    })
+    createAnimations(this) // se crean las animaciones
 
     // se crean las teclas 
     this.keys = this.input.keyboard.createCursorKeys()
