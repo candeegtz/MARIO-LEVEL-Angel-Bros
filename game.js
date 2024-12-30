@@ -71,7 +71,12 @@ function create (){ //2.
         .setCollideWorldBounds(true) // colisión con los bordes del mundo
         .setGravityY(500) // se puede indicar la gravedad de cada objeto   
 
+    //              (inicial x, inicial y, final x, final y)
+    this.physics.add.world.setBounds(0, 0, 2000, config.height) // delimitar el mundo
     this.physics.add.collider(this.mario, this.floor) // colisión entre mario y el suelo
+
+    this.cameras.main.setBounds(0, 0, 2000, config.height) // delimitar de las camaras igual al mundo
+    this.cameras.main.startFollow(this.mario) // la cámara sigue a mario
 
     // Creación de animaciones
     this.anims.create({
