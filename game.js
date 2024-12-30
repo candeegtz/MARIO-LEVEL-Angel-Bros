@@ -89,6 +89,8 @@ function create (){ //2.
 
 function update (){ // 3. continuamente
 
+    if(this.mario.isDead) return // si se muere mario no se ejecuta el resto del código
+
     if(this.keys.left.isDown){
         this.mario.anims.play('mario-walk', true) // el true indica que si se está ejecutando no se quiere que se reinicie
         this.mario.x -= 2
@@ -106,6 +108,20 @@ function update (){ // 3. continuamente
         this.mario.anims.play('mario-jump', true)
         this.mario.setVelocityY(-300) // velocidad en el eje y, no se modifica la posición hay velocidad
 
+    }
+
+    if(this.mario.y >= config.height){ // si la altura de mario es mayor o igual a la altura del juego
+        this.mario.isDead = true
+        this.mario.anims.play('mario-dead', true)
+        this.mario.setCollideWorldBounds(false) // para que se pueda salir del mundo
+
+        setTimeout(() => {
+            this.mario.setVelocityY(-350) // brinco de cuando muere
+        },100)
+
+        setTimeout(() => {
+            this.scene.restart() // para que no siga cayendo
+        }, 2000)
     }
     
 }
