@@ -54,12 +54,17 @@ function create (){ //2.
     // Creaciónd de animaciones
     this.anims.create({
         key: 'mario-walk',
-        frames: this.anims.generateFrameNumbers(
+        frames: this.anims.generateFrameNumbers( // genera los frames entre el inicio y el final
             'mario', // nombre de la variable a animar
-            { start: 3, end: 1 } // indica el numero de frames
+            { start: 1, end: 3 } // indica el numero de frames
         ),
         frameRate: 12, // velocidad de ejecución
         repeat: -1 // se repite indefinidamente
+    })
+
+    this.anims.create({
+        key: 'mario-stand',
+        frames: [{ key: 'mario', frame: 0 }],
     })
 
     // se crean las teclas 
@@ -68,14 +73,15 @@ function create (){ //2.
 
 function update (){ // 3. continuamente
     if(this.keys.left.isDown){
-        this.mario.x -= 2
         this.mario.anims.play('mario-walk', true) // el true indica que si se está ejecutando no se quiere que se reinicie
+        this.mario.x -= 2
+        this.mario.flipX = true // le da la vuelta a mario
     } else if(this.keys.right.isDown){
-        this.mario.x += 2
         this.mario.anims.play('mario-walk', true)
+        this.mario.x += 2
+        this.mario.flipX = false
     } else {
-        // paras la animación y estableces el frame 0 (mario quieto)
-        this.mario.anims.stop()
-        this.mario.setFrame(0)
+        // paras la animación y estableces el frame mario-stand
+        this.mario.anims.play('mario-stand', true)
     }
 }
