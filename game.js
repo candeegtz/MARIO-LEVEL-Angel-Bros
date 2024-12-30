@@ -68,8 +68,8 @@ function create (){ //2.
     // MARIO
     this.mario = this.physics.add.sprite(50, 210, 'mario')
         .setOrigin(0,1) 
-        .setColliderWorldBounds(true) // colisión con los bordes del mundo
-        //.setGravityY(300) // se puede indicar la gravedad de cada objeto   
+        .setCollideWorldBounds(true) // colisión con los bordes del mundo
+        .setGravityY(500) // se puede indicar la gravedad de cada objeto   
 
     this.physics.add.collider(this.mario, this.floor) // colisión entre mario y el suelo
 
@@ -100,11 +100,6 @@ function create (){ //2.
 
 function update (){ // 3. continuamente
 
-    if(this.keys.space.isDown ){
-        this.mario.anims.play('mario-jump', true)
-        this.mario.y -= 5
-    }
-
     if(this.keys.left.isDown){
         this.mario.anims.play('mario-walk', true) // el true indica que si se está ejecutando no se quiere que se reinicie
         this.mario.x -= 2
@@ -118,4 +113,10 @@ function update (){ // 3. continuamente
         this.mario.anims.play('mario-stand', true)
     }
 
+    if(this.keys.space.isDown && this.mario.body.touching.down){
+        this.mario.anims.play('mario-jump', true)
+        this.mario.setVelocityY(-300) // velocidad en el eje y, no se modifica la posición hay velocidad
+
+    }
+    
 }
