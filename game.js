@@ -62,6 +62,11 @@ function preload (){ //1.
         { frameWidth: 18, frameHeight: 16 }
     )
 
+    // -- audio --
+    this.load.audio('coin', 'assets/sound/effects/coin.wav')
+    this.load.audio('gameover', 'assets/sound/music/gameover.wav')
+    this.load.audio('goomba-stomp', 'assets/sound/effects/goomba-stomp.wav')
+
 }
 
 function create (){ //2.
@@ -114,7 +119,7 @@ function create (){ //2.
     this.physics.add.collider(this.mario, this.floor) // colisión entre mario y el suelo
     this.physics.add.collider(this.coin, this.floor) // colisión entre moneda y suelo
     this.physics.add.collider(this.enemy, this.floor) // colisión entre goomba y suelo
-    this.physics.add.collider(this.mario, this.enemy, onHitEnemy) // colisión entre mario y goomba
+    this.physics.add.collider(this.mario, this.enemy, onHitEnemy, null, this) // colisión entre mario y goomba
 
     this.cameras.main.setBounds(0, 0, 2000, config.height) // delimitar de las camaras igual al mundo
     this.cameras.main.startFollow(this.mario) // la cámara sigue a mario
@@ -128,16 +133,22 @@ function create (){ //2.
 
 function onHitEnemy(mario, enemy){
     if(mario.body.touching.down && enemy.body.touching.up){
-        enemy.destroy()
+        enemy.anims.play('goomba-die', true)
+        enemy.setVelocityX(0)
         mario.setVelocityY(-200)
-    }else{
+        this.sound.play('goomba-stomp')
+        setTimeout(() => {
+            enemy.destroy()
+        }, 500)
+    }else{        
         //muere mario
+
     }
 }
 
 function update (){ // 3. continuamente
 
-    const {mario, scene} = this
+    const {mario, scene,sound} = this
     checkControls(this) // se llama a la función que controla las teclas
 
     this.coin.anims.play('coin-spin', true) // animación de la moneda
@@ -148,7 +159,7 @@ function update (){ // 3. continuamente
         mario.isDead = true
         mario.anims.play('mario-dead', true)
         mario.setCollideWorldBounds(false) // para que se pueda salir del mundo
-
+        sound.play('gameover')
         setTimeout(() => {
             mario.setVelocityY(-350) // brinco de cuando muere
         },100)
