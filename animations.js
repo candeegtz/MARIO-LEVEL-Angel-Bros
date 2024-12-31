@@ -34,4 +34,19 @@ export const createAnimations = (game) => {
         frameRate: 7,
         repeat: -1
     })
+
+    game.anims.create({
+        key: 'goomba-walk',
+        frames: game.anims.generateFrameNumbers(
+            'goomba',
+            { start: 0, end: 1 }
+        ),
+        frameRate: 8,
+        repeat: -1
+    })
+
+    game.anims.create({
+        key: 'goomba-die',
+        frames: [{ key: 'goomba', frame: 2 }]
+    })
 }

@@ -51,6 +51,12 @@ function preload (){ //1.
     )
 
     this.load.spritesheet(
+        'goomba',
+        'assets/entities/overworld/goomba.png',
+        { frameWidth: 16, frameHeight: 16 }
+    )
+
+    this.load.spritesheet(
         'coin',
         'assets/collectibles/coin.png',
         { frameWidth: 18, frameHeight: 16 }
@@ -96,18 +102,37 @@ function create (){ //2.
         .setCollideWorldBounds(true) // colisión con los bordes del mundo
         .setGravityY(500) // se puede indicar la gravedad de cada objeto   
 
+    // GOOMBA
+    this.enemy = this.physics.add.sprite(120, config.height - 30, 'goomba')
+        .setOrigin(0,1)
+        .setCollideWorldBounds(true)
+        .setGravityY(300)
+        .setVelocityX(-40)
+
     //              (inicial x, inicial y, final x, final y)
     this.physics.add.world.setBounds(0, 0, 2000, config.height) // delimitar el mundo
     this.physics.add.collider(this.mario, this.floor) // colisión entre mario y el suelo
     this.physics.add.collider(this.coin, this.floor) // colisión entre moneda y suelo
+    this.physics.add.collider(this.enemy, this.floor) // colisión entre goomba y suelo
+    this.physics.add.collider(this.mario, this.enemy, onHitEnemy) // colisión entre mario y goomba
 
     this.cameras.main.setBounds(0, 0, 2000, config.height) // delimitar de las camaras igual al mundo
     this.cameras.main.startFollow(this.mario) // la cámara sigue a mario
 
     createAnimations(this) // se crean las animaciones
 
+    this.enemy.anims.play('goomba-walk', true) // animación del goomba
     // se crean las teclas 
     this.keys = this.input.keyboard.createCursorKeys()
+}
+
+function onHitEnemy(mario, enemy){
+    if(mario.body.touching.down && enemy.body.touching.up){
+        enemy.destroy()
+        mario.setVelocityY(-200)
+    }else{
+        //muere mario
+    }
 }
 
 function update (){ // 3. continuamente
