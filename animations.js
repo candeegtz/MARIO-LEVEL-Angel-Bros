@@ -24,4 +24,14 @@ export const createAnimations = (game) => {
         key: 'mario-dead',
         frames: [{ key: 'mario', frame: 4}]
     })
+
+    game.anims.create({
+        key: 'coin-spin',
+        frames: game.anims.generateFrameNumbers(
+            'coin',
+            { start: 3, end: 0 },
+        ),
+        frameRate: 7,
+        repeat: -1
+    })
 }

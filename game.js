@@ -1,6 +1,7 @@
 // Configuración del juego
 
 import { createAnimations } from "./animations.js"
+import { checkControls } from "./controls.js"
 
 /* global Phaser */
 const config = {
@@ -38,9 +39,20 @@ function preload (){ //1.
         'assets/scenery/overworld/floorbricks.png'
     )
 
+    this.load.image(
+        'pepiPeach',
+        'assets/entities/pepiPeach.png'
+    )
+
     this.load.spritesheet(
         'mario',
         'assets/entities/mario.png',
+        { frameWidth: 18, frameHeight: 16 }
+    )
+
+    this.load.spritesheet(
+        'coin',
+        'assets/collectibles/coin.png',
         { frameWidth: 18, frameHeight: 16 }
     )
 
@@ -52,6 +64,10 @@ function create (){ //2.
     // poner el origen de donde se pone la imagen, esquian superior izquierda
         .setOrigin(0,0)
         .setScale(0.15)
+
+    this.add.image(100, 200, 'pepiPeach')
+        .setOrigin(0,0.7)
+        .setScale(1)
 
     this.floor = this.physics.add.staticGroup() // grupo de objetos, suelos
 
@@ -68,6 +84,12 @@ function create (){ //2.
 
         //this.mario = this.add.sprite(50,210,'mario') sin físicas
 
+    // MONEDAS
+    this.coin = this.physics.add.sprite(100, 200, 'coin')
+        .setOrigin(0,0)
+        .setScale(1)
+        .refreshBody()
+
     // MARIO
     this.mario = this.physics.add.sprite(50, 210, 'mario')
         .setOrigin(0,1) 
@@ -77,6 +99,7 @@ function create (){ //2.
     //              (inicial x, inicial y, final x, final y)
     this.physics.add.world.setBounds(0, 0, 2000, config.height) // delimitar el mundo
     this.physics.add.collider(this.mario, this.floor) // colisión entre mario y el suelo
+    this.physics.add.collider(this.coin, this.floor) // colisión entre moneda y suelo
 
     this.cameras.main.setBounds(0, 0, 2000, config.height) // delimitar de las camaras igual al mundo
     this.cameras.main.startFollow(this.mario) // la cámara sigue a mario
@@ -89,38 +112,24 @@ function create (){ //2.
 
 function update (){ // 3. continuamente
 
-    if(this.mario.isDead) return // si se muere mario no se ejecuta el resto del código
+    const {mario, scene} = this
+    checkControls(this) // se llama a la función que controla las teclas
 
-    if(this.keys.left.isDown){
-        this.mario.anims.play('mario-walk', true) // el true indica que si se está ejecutando no se quiere que se reinicie
-        this.mario.x -= 2
-        this.mario.flipX = true // le da la vuelta a mario
-    } else if(this.keys.right.isDown){
-        this.mario.anims.play('mario-walk', true)
-        this.mario.x += 2
-        this.mario.flipX = false
-    } else {
-        // paras la animación y estableces el frame mario-stand
-        this.mario.anims.play('mario-stand', true)
-    }
+    this.coin.anims.play('coin-spin', true) // animación de la moneda
 
-    if(this.keys.space.isDown && this.mario.body.touching.down){
-        this.mario.anims.play('mario-jump', true)
-        this.mario.setVelocityY(-300) // velocidad en el eje y, no se modifica la posición hay velocidad
+    if(mario.isDead) return // si se muere mario no se ejecuta el resto del código
 
-    }
-
-    if(this.mario.y >= config.height){ // si la altura de mario es mayor o igual a la altura del juego
-        this.mario.isDead = true
-        this.mario.anims.play('mario-dead', true)
-        this.mario.setCollideWorldBounds(false) // para que se pueda salir del mundo
+    if(mario.y >= config.height){ // si la altura de mario es mayor o igual a la altura del juego
+        mario.isDead = true
+        mario.anims.play('mario-dead', true)
+        mario.setCollideWorldBounds(false) // para que se pueda salir del mundo
 
         setTimeout(() => {
-            this.mario.setVelocityY(-350) // brinco de cuando muere
+            mario.setVelocityY(-350) // brinco de cuando muere
         },100)
 
         setTimeout(() => {
-            this.scene.restart() // para que no siga cayendo
+            scene.restart() // para que no siga cayendo
         }, 2000)
     }
     
